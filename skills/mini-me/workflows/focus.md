@@ -88,37 +88,53 @@ After the todo focus block:
 
 ## Output
 
-Short, scannable. Always **weekday + date** on human-facing dates. **Do** update `data/todos.md` for the mandatory open-PR sync (step 0). Update `data/meetings.md` for sync-todos people on their meeting weekday (or when asked to prep/sync).
+### Day mode — persist then HTML
 
-**Day — with dues:**
+1. Ensure `data/focus.md` exists (copy from [templates/focus.md](../templates/focus.md) if missing).
+2. Build today’s snapshot (format below) and **write it into** [focus.md](../data/focus.md):
+   - If a `## <Weekday YYYY-MM-DD>` section for **today** already exists → **replace** that whole section (do not duplicate).
+   - Otherwise **prepend** the new section immediately after `<!-- entries below … -->` (newest day first).
+3. Convert **`data/focus.md` → `data/focus.html`** per [html-page.md](html-page.md) (full log; today’s section first). Open the HTML; chat stays a one-liner (+ PR-sync notes).
+
+### Week mode — HTML only
+
+Do **not** write week snapshots into `data/focus.md`. Render the week report straight to `data/focus.html` per [html-page.md](html-page.md), open it, one-liner in chat.
+
+### Content rules
+
+- Short, scannable. Always **weekday + date** on human-facing dates.
+- **Do** update `data/todos.md` for the mandatory open-PR sync (step 0). Update `data/meetings.md` for sync-todos people on their meeting weekday (or when asked to prep/sync).
+- Omit absent metadata.
+- If zero open todos and no agendas: still write/replace today’s section (empty state) + HTML; suggest `mini-me:todo: …` or `Name: topic`.
+
+### Day section format (`data/focus.md`)
 
 ```markdown
-**Today's focus** (Tue 2026-12-08) — top 5 by due → priority
+## Mon 2026-12-08
 
-1. **<Project>** — <action summary>
-   due: … · priority: … · title: … · link: …
+status: open
+
+### Top 5 — by due → priority
+
+1. **<Project>** — <action summary> | due: … | priority: … | title: … | link: … | jira: …
 2. …
 
-**Start reminders**
+### Start reminders
+
 - …
 
-**Meetings today**
-- Example team meeting
-- Manager
+### Meetings today
 
-**Meeting agendas**
-- **Manager**
-  - Progress since last time
-    - **Example Project** — … · done: Fri 2026-12-04 *(from todos)*
-  - Planned for next week
-    - …
-  - Other talking points
-    - [ ] …
+- …
+
+### Meeting agendas
+
+#### <Name>
+
+- …
 ```
 
-**Week — with dues:** header `Mon … → Fri …`, todo block, then **Meetings this week** (by day) + **Meeting agendas**.
-
-**No dues:** lead with `No due-date todos (…)` then top 5 by priority + start reminders + meetings/agendas.
-
-- Omit absent metadata.
-- If zero open todos and no agendas: say empty and suggest `mini-me:todo: …` or `Name: topic`.
+- `status: open` until [end.md](end.md) closes the day (`status: ended`).
+- Numbered top-5 lines must keep enough `link:` / `jira:` / title to match todos when end updates outcomes.
+- **No dues:** first line under Top 5 note `No due-date todos (today)` then list by priority.
+- Week HTML sections: header `Mon … → Fri …`, todo block, **Meetings this week** + **Meeting agendas** (not stored in the log).

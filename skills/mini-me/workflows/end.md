@@ -40,26 +40,60 @@ After computing the target, if it falls on **Sat/Sun**, move `due:` to the **pre
    - Keep `start:`, `priority:`, `title:`, `link:`, etc. If `start:` is after the new `due:`, leave `start:` as-is (do not invent consistency fixes unless start is clearly in the past relative to the new plan — prefer only updating `due:`).
    - Do **not** duplicate the bullet; update in place.
 5. Open todos **without** PR/Jira/GH-issue links: leave unchanged (unless the user explicitly asked to roll everything).
-6. Confirm with two short lists:
+6. Confirm with two short lists (also used to update the focus log and end HTML):
    - **Completed** — project, action, `done: <weekday date>`, reason (PR merged / Jira Closed / …)
    - **Carried to tomorrow / next week** — project, action, new `due: <weekday date>`, link
    - If a check failed (gh/Jira error), note it and leave that item open without guessing.
 
-## Example reply
+7. **Update [focus.md](../data/focus.md)** so the day’s (or week’s) snapshot reflects outcomes — see below. Then regenerate HTML.
+
+## Update `data/focus.md`
+
+### End day
+
+1. Find `## <Weekday YYYY-MM-DD>` for **today**. If missing, create a minimal section for today (header + Top 5 pulled from current open linked todos that were acted on) then continue.
+2. Set `status: ended`.
+3. For each numbered item under `### Top 5`:
+   - Match to a todo via `link:` / `jira:` / title.
+   - Append or replace an `outcome:` field:
+     - Done → `outcome: done · <weekday date> · <reason>`
+     - Carried → `outcome: carried · due: <weekday date>`
+     - Still open (not carried) → `outcome: open · <status emoji/text if known>`
+4. Add or replace trailing subsections for the day:
 
 ```markdown
-**Ended the day** (Fri 2026-12-04)
+### Completed
 
-Completed
 - **<Project>** — … · done: Fri 2026-12-04 · PR merged
 
-Carried to Mon 2026-12-07
-- **<Project>** — … · due: Mon 2026-12-07 · link: …/pull/123
+### Carried to <weekday date>
+
+- **<Project>** — … · due: Mon 2026-12-07 · link: …
 ```
+
+Omit a subsection if empty. Do not delete older days’ sections.
+
+### End week
+
+Same idea for each **day section** in the current Mon–Fri week that still has `status: open`, or add one `## Week Mon … → Fri …` wrap-up block after the marker with Completed / Carried for the week if day sections are missing. Prefer updating each day’s Top 5 outcomes when those sections exist.
+
+## Output
+
+1. After updating `data/focus.md`, regenerate **`data/focus.html`** from it ([html-page.md](html-page.md)).
+2. Also write **`data/end.html`** (wrap-up only: header, Completed, Carried) and open **`data/end.html`** in the browser.
+3. Chat: one-liner (+ failed checks if any).
+
+**`data/end.html` sections:**
+
+- Header: **Ended the day** / **Ended the week** + weekday date
+- **Completed** / **Carried to …**
+- Omit empty sections; if nothing completed and nothing carried, say so on the page
 
 ## Do not
 
 - Delete todos or strip metadata.
 - Mark Slack/Prow-only links done from this flow.
 - Carry items that just got completed.
-- Change `[x]` items.
+- Change `[x]` items in `todos.md` except via the sync rules above.
+- Wipe historical days from `data/focus.md`.
+- Dump the full report as markdown in chat (HTML is the deliverable).

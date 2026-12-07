@@ -21,7 +21,7 @@ Personal brain dump. Parse `mini-me:<subcommand>: …` (colon after subcommand o
 ```bash
 mkdir -p data
 cp templates/projects.md templates/meeting-schedule.md templates/meetings.md \
-   templates/todos.md templates/memory.md data/
+   templates/todos.md templates/memory.md templates/focus.md data/
 ```
 
 2. Edit **`data/projects.md`** (repos, Jira keys, aliases) and **`data/meeting-schedule.md`** (your meetings; mark 1:1s with `sync: todos` if they should pull from the todo list).
@@ -45,10 +45,10 @@ Do **not** commit filled `data/` if it contains private work. Ship **`templates/
 | `mini-me:todo: sync prs` / `refresh pr status` | Sync `@me` open PRs (skip forks); 🟡/🔴 + `jira:`. Follow [workflows/todo.md](workflows/todo.md). |
 | `Name: <topic>` | Agenda bullet under that person/meeting in [data/meetings.md](data/meetings.md). Follow [workflows/meeting.md](workflows/meeting.md). |
 | `today's meeting` | Prep/show today’s agendas in [data/meetings.md](data/meetings.md). Follow [workflows/meeting.md](workflows/meeting.md). |
-| `mini-me:day` / `mini-me:week` | Sync open PRs, then top 5 todos + meetings + agendas. Follow [workflows/focus.md](workflows/focus.md). |
+| `mini-me:day` / `mini-me:week` | Sync open PRs, top 5 + meetings. **Day:** prepend/replace today in `data/focus.md`, then HTML. **Week:** HTML only. Follow [workflows/focus.md](workflows/focus.md). |
 | `mini-me:done` / `done: <ref>` | Mark todos done. Follow [workflows/done.md](workflows/done.md). |
-| `mini-me:end:day` / `done for today` / `all done` | Sync PRs, mark merged done, roll open linked todos to tomorrow. Follow [workflows/end.md](workflows/end.md). |
-| `mini-me:end:week` / `done for this week` | Same sync; roll to next Monday. Follow [workflows/end.md](workflows/end.md). |
+| `mini-me:end:day` / `done for today` / `all done` | Sync PRs, mark merged done, roll linked todos to tomorrow; update today’s section in `data/focus.md`, refresh HTML. Follow [workflows/end.md](workflows/end.md). |
+| `mini-me:end:week` / `done for this week` | Same sync; roll to next Monday; update focus log + HTML. Follow [workflows/end.md](workflows/end.md). |
 | `mini-me:remember: <info>` | Store a memory. Follow [workflows/remember.md](workflows/remember.md). |
 | `mini-me:remember? <query>` / `recall …` | Look up memories. Follow [workflows/remember.md](workflows/remember.md). |
 | `mini-me:QC` / `QC` / `quarter check` | Last-quarter achievements + next-quarter priorities. Follow [workflows/qc.md](workflows/qc.md). |
@@ -64,8 +64,9 @@ Unknown subcommand → list the table above and ask what they meant.
 | [data/meetings.md](data/meetings.md) | [templates/meetings.md](templates/meetings.md) |
 | [data/todos.md](data/todos.md) | [templates/todos.md](templates/todos.md) |
 | [data/memory.md](data/memory.md) | [templates/memory.md](templates/memory.md) |
+| [data/focus.md](data/focus.md) | [templates/focus.md](templates/focus.md) |
 
-Shared helpers: [workflows/dates.md](workflows/dates.md).
+Shared helpers: [workflows/dates.md](workflows/dates.md), [workflows/html-page.md](workflows/html-page.md).
 
 ## On bare `/mini-me` or `mini-me` with no subcommand
 

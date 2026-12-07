@@ -9,6 +9,7 @@ User-specific starting points. **Copy into `../data/`** before first use (do not
 | `meetings.md` | Weekly agendas |
 | `todos.md` | Todo list (PR sync writes here) |
 | `memory.md` | Remember/recall store |
+| `focus.md` | Daily focus log (`how's my day` prepends; end updates outcomes) |
 
 ```bash
 cp templates/*.md data/

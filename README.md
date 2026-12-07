@@ -8,8 +8,10 @@ Works as a **Cursor skill** and a **Claude Code plugin** (same repo).
 
 - **Todos** — capture items; categorise by project; track open GitHub PRs (🟢 merged / 🟡 in-progress / 🔴 needs-input)
 - **Focus** — `how's my day` / `how's my week` (top 5 by due → priority + meetings)
+  - **Day:** prepend/replace today’s snapshot in `data/focus.md`, then open `data/focus.html`
+  - **Week:** render `data/focus.html` only (not written into the day log)
 - **Meetings** — `Name: topic` agendas; `today's meeting` prep; optional 1:1 todo sync (`sync: todos`)
-- **Done / end** — mark complete; end day/week rolls open linked work forward
+- **Done / end** — mark complete; end day/week rolls open linked work forward, updates that day’s outcomes in `data/focus.md`, refreshes HTML (`focus.html` + `end.html`)
 - **Remember** — store/query notes (links, places, code hints)
 - **QC** — last-quarter achievements + next-quarter priorities
 
@@ -19,9 +21,11 @@ Works as a **Cursor skill** and a **Claude Code plugin** (same repo).
 .claude-plugin/plugin.json   # Claude Code plugin manifest
 skills/mini-me/
   SKILL.md                   # Router (Cursor + Claude)
-  workflows/                 # Subcommand workflows
+  workflows/                 # Subcommand workflows (+ html-page.md)
   templates/                 # Starter files → copy into data/
   data/                      # Local runtime (gitignored)
+    focus.md                 # Daily focus log (newest first)
+    focus.html / end.html    # Generated pages (opened in browser)
 ```
 
 ## Setup
@@ -69,4 +73,4 @@ ln -s /path/to/mini-me/skills/mini-me ~/.claude/skills/mini-me
 ## Privacy
 
 - Publish `.claude-plugin/`, `skills/mini-me/` (except `data/`), this README
-- Keep filled `data/` private (gitignored)
+- Keep filled `data/` private (gitignored) — includes the focus log and generated HTML
