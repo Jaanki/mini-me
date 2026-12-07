@@ -1,0 +1,18 @@
+# Templates
+
+User-specific starting points. **Copy into `../data/`** before first use (do not commit real secrets).
+
+| Template | → data file |
+|----------|-------------|
+| `projects.md` | Your contribution targets (repos, Jira keys, aliases) |
+| `meeting-schedule.md` | Recurring meetings + who gets `sync: todos` |
+| `meetings.md` | Weekly agendas |
+| `todos.md` | Todo list (PR sync writes here) |
+| `memory.md` | Remember/recall store |
+
+```bash
+cp templates/*.md data/
+# then edit data/projects.md and data/meeting-schedule.md
+```
+
+Keep personal filled-in files under `data/` private if you publish this skill.
