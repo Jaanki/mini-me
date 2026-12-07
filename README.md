@@ -2,75 +2,73 @@
 
 Personal brain dump for todos, meetings, memories, and quarterly check-ins.
 
-Works as a **Cursor skill** and a **Claude Code plugin** (same repo).
+Works as a **Cursor skill** and a **Claude Code plugin**. Work week: **Monday–Friday**.
 
-## What it does
+`data/*.md` is the source of truth. `python3 site/generate.py` builds a local site under `data/site/` (always rebuild after data changes).
 
-- **Todos** — capture items; categorise by project; track open GitHub PRs (🟢 merged / 🟡 in-progress / 🔴 needs-input)
-- **Focus** — `how's my day` / `how's my week` (top 5 by due → priority + meetings)
-  - **Day:** prepend/replace today’s snapshot in `data/focus.md`, then open dated `data/focus.html` (focus + full open todos below)
-  - **Week:** render dated `data/focus.html` only (not written into the day log); todos listed below focus
-- **Meetings** — `Name: topic` agendas; `today's meeting` prep; optional 1:1 todo sync (`sync: todos`)
-- **Done / end** — mark complete; end day/week rolls open linked work forward, updates that day’s outcomes in `data/focus.md`, refreshes HTML (`focus.html` + `end.html`)
-- **Remember** — store/query notes (links, places, code hints)
-- **QC** — last-quarter achievements + next-quarter priorities
+## Features
+
+| Area | Behavior |
+|------|----------|
+| **Todos** | Project categorisation; PR sync (🟢/🟡/🔴); PR↔issue as one item with **PR#** / **issue#** links; optional Jira |
+| **Focus today** | `how's my day` — today’s Top 5; carry unfinished from yesterday (dues unchanged); today’s meetings with agendas nested under each meeting |
+| **Focus tomorrow** | `how's tomorrow` — carry today’s unfinished Top 5 into tomorrow’s list; fill by priority; dues unchanged |
+| **Meetings** | `Name: topic`; `today's meeting`; optional `sync: todos` 1:1s |
+| **Done / end** | Mark done; end day/week syncs PRs, rolls linked work, updates focus log |
+| **Site** | Home (Top 5 + Completed today), Focus, Todos, Meetings, Schedule, Projects, Memory |
+| **Remember / QC** | Notes store; quarterly check-in |
 
 ## Layout
 
 ```
-.claude-plugin/plugin.json   # Claude Code plugin manifest
+.claude-plugin/plugin.json
 skills/mini-me/
-  SKILL.md                   # Router (Cursor + Claude)
-  workflows/                 # Subcommand workflows (+ html-page.md)
-  templates/                 # Starter files → copy into data/
-  data/                      # Local runtime (gitignored)
-    focus.md                 # Daily focus log (newest first)
-    focus.html / end.html    # Generated pages (opened in browser)
+  SKILL.md                 # Router
+  workflows/               # todo, focus, end, site, meeting, …
+  templates/               # Copy into data/ on setup
+  site/generate.py         # Markdown → HTML
+  site/assets/style.css
+  data/                    # gitignored
+    *.md
+    site/                  # Generated website
 ```
 
 ## Setup
 
 ```bash
 cd skills/mini-me
-mkdir -p data
-cp templates/*.md data/
+mkdir -p data && cp templates/*.md data/
+# edit data/projects.md, data/meeting-schedule.md, data/meetings.md
+python3 site/generate.py && open data/site/index.html
 ```
-
-Then edit `data/projects.md` and `data/meeting-schedule.md`, and rename people in `data/meetings.md`.
 
 ## Install
 
-### Cursor
+**Cursor:** `ln -s /path/to/mini-me/skills/mini-me ~/.cursor/skills/mini-me`  
+Then `/mini-me` or `mini-me:<subcommand>`.
 
-```bash
-ln -s /path/to/mini-me/skills/mini-me ~/.cursor/skills/mini-me
-```
+**Claude Code plugin:** `claude --plugin-dir /path/to/mini-me`  
+**Claude personal skill:** `ln -s …/skills/mini-me ~/.claude/skills/mini-me`
 
-Use `/mini-me` or `mini-me:<subcommand>`.
+## Commands
 
-### Claude Code (plugin)
-
-From the repo root:
-
-```bash
-claude --plugin-dir /path/to/mini-me
-```
-
-Or install via `/plugin` once published. Then use `/mini-me` (arguments are the subcommand line).
-
-### Claude Code (personal skill)
-
-```bash
-ln -s /path/to/mini-me/skills/mini-me ~/.claude/skills/mini-me
-```
+| Invoke | Result |
+|--------|--------|
+| `mini-me:todo: …` / `sync prs` | Add todo / refresh PRs |
+| `how's my day` / `mini-me:day` | Today’s focus + site |
+| `how's tomorrow` / `mini-me:tomorrow` | Tomorrow’s focus + site |
+| `how's my week` / `mini-me:week` | Week focus + site |
+| `Name: topic` / `today's meeting` | Agendas |
+| `done: …` / `end:day` / `end:week` | Complete / close day or week |
+| `mini-me:site` | Rebuild + open Home |
+| `remember` / `recall` / `QC` | Memory / quarter check |
 
 ## Requirements
 
 - Cursor and/or Claude Code
-- Optional: `gh` (PR sync / status colours)
-- Optional: Atlassian MCP (Jira enrich)
+- Python 3 (stdlib) for the site generator
+- Optional: `gh`, Atlassian MCP
 
 ## Privacy
 
-- Publish `.claude-plugin/`, `skills/mini-me/` (except `data/`), this README
-- Keep filled `data/` private (gitignored) — includes the focus log and generated HTML
+Ship `.claude-plugin/`, `skills/mini-me/` (except `data/`), and this README. Keep filled `data/` (including `data/site/`) private — it is gitignored.

@@ -1,2 +1,6 @@
 # Local runtime data (copy from templates/; may contain private work)
 skills/mini-me/data/
+
+# Python
+**/__pycache__/
+*.py[cod]

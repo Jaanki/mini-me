@@ -40,12 +40,12 @@ After computing the target, if it falls on **Sat/Sun**, move `due:` to the **pre
    - Keep `start:`, `priority:`, `title:`, `link:`, etc. If `start:` is after the new `due:`, leave `start:` as-is (do not invent consistency fixes unless start is clearly in the past relative to the new plan — prefer only updating `due:`).
    - Do **not** duplicate the bullet; update in place.
 5. Open todos **without** PR/Jira/GH-issue links: leave unchanged (unless the user explicitly asked to roll everything).
-6. Confirm with two short lists (also used to update the focus log and end HTML):
+6. Confirm with two short lists (also used to update the focus log and site):
    - **Completed** — project, action, `done: <weekday date>`, reason (PR merged / Jira Closed / …)
    - **Carried to tomorrow / next week** — project, action, new `due: <weekday date>`, link
    - If a check failed (gh/Jira error), note it and leave that item open without guessing.
 
-7. **Update [focus.md](../data/focus.md)** so the day’s (or week’s) snapshot reflects outcomes — see below. Then regenerate HTML.
+7. **Update [focus.md](../data/focus.md)** so the day’s (or week’s) snapshot reflects outcomes — see below. Then rebuild the site.
 
 ## Update `data/focus.md`
 
@@ -79,15 +79,9 @@ Same idea for each **day section** in the current Mon–Fri week that still has 
 
 ## Output
 
-1. After updating `data/focus.md`, regenerate **`data/focus.html`** from it ([html-page.md](html-page.md)).
-2. Also write **`data/end.html`** (wrap-up only: header, Completed, Carried) and open **`data/end.html`** in the browser.
-3. Chat: one-liner (+ failed checks if any).
-
-**`data/end.html` sections:**
-
-- Header: **Ended the day** / **Ended the week** + weekday date
-- **Completed** / **Carried to …**
-- Omit empty sections; if nothing completed and nothing carried, say so on the page
+1. After updating `data/focus.md` (and `data/todos.md` with `done:` dates), rebuild the site ([site.md](site.md)).
+2. Open **`data/site/index.html`** — Home leads with today’s top 5 and **Completed today** (from the focus Completed section, or todos with `done: <today>`).
+3. Chat: one-liner listing completed / carried counts (+ failed checks if any).
 
 ## Do not
 
@@ -96,4 +90,4 @@ Same idea for each **day section** in the current Mon–Fri week that still has 
 - Carry items that just got completed.
 - Change `[x]` items in `todos.md` except via the sync rules above.
 - Wipe historical days from `data/focus.md`.
-- Dump the full report as markdown in chat (HTML is the deliverable).
+- Dump the full report as markdown in chat (the site is the deliverable).

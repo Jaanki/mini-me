@@ -14,6 +14,10 @@ User-specific starting points. **Copy into `../data/`** before first use (do not
 ```bash
 cp templates/*.md data/
 # then edit data/projects.md and data/meeting-schedule.md
+python3 ../site/generate.py   # or: cd .. && python3 site/generate.py
+open ../data/site/index.html
 ```
+
+Generated website pages live under `data/site/` (see `workflows/site.md`).
 
 Keep personal filled-in files under `data/` private if you publish this skill.
