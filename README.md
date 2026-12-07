@@ -1,6 +1,8 @@
 # mini-me
 
-Cursor skill: personal brain dump for todos, meetings, memories, and quarterly check-ins.
+Personal brain dump for todos, meetings, memories, and quarterly check-ins.
+
+Works as a **Cursor skill** and a **Claude Code plugin** (same repo).
 
 ## What it does
 
@@ -13,26 +15,58 @@ Cursor skill: personal brain dump for todos, meetings, memories, and quarterly c
 
 ## Layout
 
-- `SKILL.md` — router / setup
-- `agents/` — generic workflows (no personal data)
-- `templates/` — starter files to copy into `data/`
-- `data/` — local runtime (gitignored; your projects, schedule, todos)
+```
+.claude-plugin/plugin.json   # Claude Code plugin manifest
+skills/mini-me/
+  SKILL.md                   # Router (Cursor + Claude)
+  workflows/                 # Subcommand workflows
+  templates/                 # Starter files → copy into data/
+  data/                      # Local runtime (gitignored)
+```
 
 ## Setup
 
-- Copy templates: `mkdir -p data && cp templates/*.md data/`
-- Edit `data/projects.md` (repos, Jira keys, aliases)
-- Edit `data/meeting-schedule.md` (meetings; mark 1:1s with `sync: todos` if needed)
-- Rename people in `data/meetings.md` to match your schedule
-- Use in Cursor via `/mini-me` or `mini-me:<subcommand>`
+```bash
+cd skills/mini-me
+mkdir -p data
+cp templates/*.md data/
+```
+
+Then edit `data/projects.md` and `data/meeting-schedule.md`, and rename people in `data/meetings.md`.
+
+## Install
+
+### Cursor
+
+```bash
+ln -s /path/to/mini-me/skills/mini-me ~/.cursor/skills/mini-me
+```
+
+Use `/mini-me` or `mini-me:<subcommand>`.
+
+### Claude Code (plugin)
+
+From the repo root:
+
+```bash
+claude --plugin-dir /path/to/mini-me
+```
+
+Or install via `/plugin` once published. Then use `/mini-me` (arguments are the subcommand line).
+
+### Claude Code (personal skill)
+
+```bash
+ln -s /path/to/mini-me/skills/mini-me ~/.claude/skills/mini-me
+```
 
 ## Requirements
 
-- Cursor with this skill installed
+- Cursor and/or Claude Code
 - Optional: `gh` (PR sync / status colours)
 - Optional: Atlassian MCP (Jira enrich)
 
 ## Privacy
 
-- Publish `SKILL.md`, `agents/`, `templates/`, this README
-- Keep filled `data/` private (ignored by git)
+- Publish `.claude-plugin/`, `skills/mini-me/` (except `data/`), this README
+- Keep filled `data/` private (gitignored)

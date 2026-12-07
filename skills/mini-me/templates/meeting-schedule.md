@@ -1,6 +1,6 @@
 # Recurring meeting schedule
 
-Work week: **Monday–Friday** (see `agents/dates.md`). Edit freely.
+Work week: **Monday–Friday** (see `workflows/dates.md`). Edit freely.
 
 Copy to `data/meeting-schedule.md` on first setup.
 

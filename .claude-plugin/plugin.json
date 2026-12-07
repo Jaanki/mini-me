@@ -1,0 +1,11 @@
+{
+  "name": "mini-me",
+  "version": "1.0.0",
+  "description": "Personal assistant for todos, meetings, memories, and quarterly check-ins",
+  "author": {
+    "name": "Jaanki"
+  },
+  "homepage": "https://github.com/Jaanki/mini-me",
+  "repository": "https://github.com/Jaanki/mini-me",
+  "keywords": ["todo", "meetings", "productivity", "personal", "cursor"]
+}
