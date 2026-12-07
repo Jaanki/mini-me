@@ -8,8 +8,8 @@ Works as a **Cursor skill** and a **Claude Code plugin** (same repo).
 
 - **Todos** — capture items; categorise by project; track open GitHub PRs (🟢 merged / 🟡 in-progress / 🔴 needs-input)
 - **Focus** — `how's my day` / `how's my week` (top 5 by due → priority + meetings)
-  - **Day:** prepend/replace today’s snapshot in `data/focus.md`, then open `data/focus.html`
-  - **Week:** render `data/focus.html` only (not written into the day log)
+  - **Day:** prepend/replace today’s snapshot in `data/focus.md`, then open dated `data/focus.html` (focus + full open todos below)
+  - **Week:** render dated `data/focus.html` only (not written into the day log); todos listed below focus
 - **Meetings** — `Name: topic` agendas; `today's meeting` prep; optional 1:1 todo sync (`sync: todos`)
 - **Done / end** — mark complete; end day/week rolls open linked work forward, updates that day’s outcomes in `data/focus.md`, refreshes HTML (`focus.html` + `end.html`)
 - **Remember** — store/query notes (links, places, code hints)

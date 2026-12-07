@@ -82,9 +82,11 @@ After the todo focus block:
 1. **Today’s / this week’s meetings** (from the schedule):
    - **Day:** meetings that fall on today’s weekday and are “on” for today’s date (respect biweekly / every-3-weeks anchors). Fridays → “No meetings”.
    - **Week:** list by weekday Mon–Thu (skip Fri), noting which cadence instances fall in this Mon–Fri week.
-2. **Agendas:** each `##` section with open `- [ ]` items. For **day** mode, prefer people/meetings scheduled today; other open agendas under “Other agendas” if useful. For **week**, show all open agendas.
-3. **`sync: todos` people:** fetch Progress / Planned from todos per [meeting.md](meeting.md). On **day** mode when today is that person’s meeting weekday, refresh `| source: todo` / `| source: done` lines in `data/meetings.md` before display; otherwise live-merge in the reply.
-4. If nothing scheduled and no agendas: one line “No meetings / agendas”.
+2. **Agendas:**
+   - **Day:** only people/meetings **scheduled today** (step 1). Show their open `- [ ]` bullets from [meetings.md](../data/meetings.md). **Do not** list agendas for other days (no “Other agendas”). If today’s meetings have no open bullets, omit the agendas subsection.
+   - **Week:** show all open agendas for meetings that occur this Mon–Thu week.
+3. **`sync: todos` people:** fetch Progress / Planned from todos per [meeting.md](meeting.md). On **day** mode when today is that person’s meeting weekday, refresh `| source: todo` / `| source: done` lines in `data/meetings.md` before display; otherwise do not surface that person’s agenda in day focus.
+4. If nothing scheduled and no agendas for today: one line “No meetings / agendas”.
 
 ## Output
 
@@ -94,11 +96,11 @@ After the todo focus block:
 2. Build today’s snapshot (format below) and **write it into** [focus.md](../data/focus.md):
    - If a `## <Weekday YYYY-MM-DD>` section for **today** already exists → **replace** that whole section (do not duplicate).
    - Otherwise **prepend** the new section immediately after `<!-- entries below … -->` (newest day first).
-3. Convert **`data/focus.md` → `data/focus.html`** per [html-page.md](html-page.md) (full log; today’s section first). Open the HTML; chat stays a one-liner (+ PR-sync notes).
+3. Convert **`data/focus.md` → `data/focus.html`** per [html-page.md](html-page.md): dated focus section(s) first (`Focus — <Weekday YYYY-MM-DD>`), then a live **Todos** section from `data/todos.md` (open items by project). Open the HTML; chat stays a one-liner (+ PR-sync notes).
 
 ### Week mode — HTML only
 
-Do **not** write week snapshots into `data/focus.md`. Render the week report straight to `data/focus.html` per [html-page.md](html-page.md), open it, one-liner in chat.
+Do **not** write week snapshots into `data/focus.md`. Render a dated week focus header + top 5/meetings, then the same live **Todos** block, to `data/focus.html` per [html-page.md](html-page.md). Open it; one-liner in chat.
 
 ### Content rules
 

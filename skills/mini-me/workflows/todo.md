@@ -30,11 +30,33 @@ Omit empty fields. If the MCP call fails, still save the todo with `jira:` / `li
 ## GitHub (PRs & issues)
 
 ```bash
-gh pr view <N> --repo <owner>/<repo> --json title,url,state,reviewDecision,statusCheckRollup,mergeStateStatus
+gh pr view <N> --repo <owner>/<repo> --json title,url,state,reviewDecision,statusCheckRollup,mergeStateStatus,closingIssuesReferences,body
 gh pr checks <N> --repo <owner>/<repo> --required
 ```
 
 Store `title:`. Set coloured `status:` per below.
+
+### PR ↔ issue = one todo
+
+If a GitHub **PR** and **issue** are linked (either direction), store **one** open bullet — never two.
+
+**Discover links:**
+
+- PR → issue: `closingIssuesReferences` from `gh pr view`; also `Fixes` / `Closes` / `Resolves` `#N` (or full issue URLs) in the PR body/title.
+- Issue → PR: open PRs that reference the issue the same way; or an existing todo already has matching `issue:` / `link:`.
+
+**Store:**
+
+| Field | Value |
+|-------|--------|
+| `link:` | PR URL (preferred when both exist) |
+| `issue:` | Issue URL |
+
+```markdown
+- [ ] 🔴 status: needs-input | title: <PR or issue title> | link: https://github.com/<org>/<repo>/pull/N | issue: https://github.com/<org>/<repo>/issues/M
+```
+
+**Dedupe on sync / add:** if an open todo already has the same PR `link:` or same `issue:` URL (or number in that repo), **merge** into that bullet (keep richer title/status/due; set both `link:` and `issue:`). Delete the duplicate bullet. Do not invent issue links.
 
 ### Status colours (markdown)
 
@@ -72,10 +94,10 @@ gh search prs --author=@me --state=open --limit 50 --json url,title,repository
 
 **Skip forks:** personal forks and any PR whose repository is a fork. Head-on-fork into upstream (URL on upstream org) is in scope.
 
-For each in-scope PR: set 🟡/🔴, `title:`, `link:`, optional `jira:`; add or update open bullets. No “Merge” action text.
+For each in-scope PR: set 🟡/🔴, `title:`, `link:`, optional `jira:` / `issue:`; add or update open bullets (merge with linked-issue todos per **PR ↔ issue** above). No “Merge” action text.
 
 ```markdown
-- [ ] 🟡 status: in-progress | title: <PR title> | link: <url> | jira: <KEY>
+- [ ] 🟡 status: in-progress | title: <PR title> | link: <url> | issue: <issue-url> | jira: <KEY>
 ```
 
 ## Workflow
@@ -91,10 +113,12 @@ For each in-scope PR: set 🟡/🔴, `title:`, `link:`, optional `jira:`; add or
 
 ```markdown
 - [ ] 🟡 status: in-progress | title: <heading> | link: <pr-url> | jira: <KEY> | due: …
-- [ ] 🔴 status: needs-input | title: <heading> | link: <pr-url>
+- [ ] 🔴 status: needs-input | title: <heading> | link: <pr-url> | issue: <issue-url>
 - [x] 🟢 status: merged | title: <heading> | link: <pr-url> | done: YYYY-MM-DD
 - [ ] <action summary> | due: YYYY-MM-DD
 ```
+
+In HTML / chat: show **PR#N** and **issue#M** as separate hyperlinks (from `link:` / `issue:`), not raw URLs as the only label.
 
 ## Do not
 

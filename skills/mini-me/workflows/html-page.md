@@ -23,14 +23,18 @@ If open fails, give the absolute path.
 
 ## `data/focus.md` → `data/focus.html`
 
-**Day focus** and **end** regenerate HTML from the full focus log:
+**Day focus** and **end** regenerate HTML from the focus log **plus** current [todos.md](../data/todos.md):
 
 1. Read all day sections (newest first).
-2. Render each `## <Weekday YYYY-MM-DD>` as a page block: title, `status` badge (`open` / `ended`), Top 5 (show `outcome:` when present), Start reminders, Meetings, Agendas, Completed / Carried when present.
-3. Visually emphasize the **first** (newest) day; older days stay readable below (slightly muted is fine).
-4. Links from `link:` / URLs → clickable `<a target="_blank" rel="noopener">`.
-
-**Week focus** does not use the log: build HTML directly from that run’s ranked todos + meetings (same visual system).
+2. **Dated focus block(s)** — each `## <Weekday YYYY-MM-DD>` becomes a section whose heading is that date (e.g. `Focus — Mon 2026-12-07`), with `status` badge (`open` / `ended`), Top 5 (show `outcome:` when present), Start reminders, Meetings, Agendas, Completed / Carried when present. The date is required in the heading (not only in a subtitle).
+3. Visually emphasize the **first** (newest) day; older focus days stay readable below (slightly muted is fine).
+4. **Todos (below focus)** — after the focus day block(s), render a separate **Todos** section from `data/todos.md` at generation time:
+   - Group by project heading (`## CORENET`, etc.).
+   - List **open** items (`- [ ]`) with status emoji, title/summary, due/start, and clickable links.
+   - Omit done (`- [x]`) unless the user asks to include them.
+   - This todos block is **live** (current file), not snapshotted into historical day sections.
+5. Links — clickable `<a target="_blank" rel="noopener">`. For a todo with both PR and issue: one list item; label **`PR#N`** → `link:` and **`issue#M`** → `issue:` (e.g. `PR#1538` · `issue#1537`). Same for focus Top 5 meta lines.
+**Week focus** does not use the log: dated week header (`Focus — Mon … → Fri …`), ranked top 5 + meetings, then the same live **Todos** section underneath.
 
 ## `data/end.html`
 
@@ -132,7 +136,8 @@ Standalone wrap-up for the end run only (Completed / Carried). Still regenerate 
 </head>
 <body>
   <main>
-    <!-- day blocks from data/focus.md, or week/end content -->
+    <!-- dated focus day blocks from data/focus.md (or week snapshot) -->
+    <!-- then Todos from data/todos.md, grouped by project -->
   </main>
 </body>
 </html>
