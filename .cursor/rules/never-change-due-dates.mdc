@@ -1,0 +1,37 @@
+---
+description: Never change existing todo/focus due dates unless the user explicitly asks
+alwaysApply: true
+---
+
+# Never change due dates
+
+`due:` values are owned by the user (or by the explicit command that set them).
+
+## Hard rule
+
+1. **Never** change, replace, bump, roll, or “helpfully” update an existing
+   `due:` on a todo, focus Top 5 line, meeting agenda item, or any other
+   metadata — not on carry, end-of-day, end-of-week, PR sync, status refresh,
+   reformat, or ranking.
+2. **Never** invent a `due:` for an item that did not have one, unless the user
+   explicitly asked to set a due date (or is adding a new todo with a due they
+   stated).
+3. The **only** time `due:` may change is when the user **explicitly** requests
+   that change for that item (e.g. “move due to Friday”, “set due tomorrow”).
+4. When copying a todo into focus / meetings / chat: use the **exact** `due:`
+   from `todos.md` (or omit if absent). Do not substitute “today”, “tomorrow”,
+   or a carry-forward target.
+
+## Anti-patterns
+
+- End-of-day / end-of-week rewriting `due:` to tomorrow or next Monday
+- Focus carry rewriting overdue `due:` to the target day
+- Weekend-shift rewriting an **existing** stored `due:` (only apply weekend
+  shift when **newly setting** a due the user just asked for)
+- Syncing Jira/`gh` and overwriting a user’s stored `due:` with a remote date
+  unless the user asked to refresh dues from Jira
+
+## mini-me
+
+Carry and end flows may **list** items as carried and may set `outcome: carried`,
+but must leave `due:` on the todo (and in Top 5 lines) unchanged.

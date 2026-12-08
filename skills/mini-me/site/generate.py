@@ -22,6 +22,7 @@ NAV = [
     ("schedule.html", "Schedule"),
     ("projects.html", "Projects"),
     ("memory.html", "Memory"),
+    ("qc.html", "QC"),
 ]
 
 META_KEYS = (
@@ -37,6 +38,9 @@ META_KEYS = (
     "outcome",
     "source",
     "notes",
+    "review",
+    "merge",
+    "delta",
     "stages",
     "tags",
     "saved",
@@ -172,12 +176,37 @@ def item_meta_line(meta: dict[str, str], today: date | None = None) -> str:
     bits: list[str] = []
     if meta.get("status"):
         bits.append(esc(meta["status"]))
-    for key in ("due", "start", "done", "priority", "outcome", "carried"):
+    for key in (
+        "review",
+        "merge",
+        "delta",
+        "due",
+        "start",
+        "done",
+        "sprint",
+        "jira-status",
+        "complete",
+        "priority",
+        "outcome",
+        "carried",
+    ):
         if key not in meta:
             continue
         val = meta[key]
         if key == "carried":
             bits.append(f"carried: {esc(val)}")
+            continue
+        if key == "delta":
+            bits.append(f'<span class="delta">Δ {esc(val)}</span>')
+            continue
+        if key == "sprint":
+            bits.append(f"sprint: {esc(val)}")
+            continue
+        if key == "jira-status":
+            bits.append(f"jira-status: {esc(val)}")
+            continue
+        if key == "complete":
+            bits.append(f"complete: {esc(val)}")
             continue
         display = weekday_iso(val) if ISO_DATE.match(val) else val
         if key == "due" and today and ISO_DATE.match(val):
@@ -426,6 +455,13 @@ def render_project_bullet(
     )
 
 
+def strip_leading_status_emoji(text: str) -> tuple[str, str]:
+    m = re.match(r"^([🟢🟡🔴])\s+(.*)$", text.strip())
+    if m:
+        return m.group(1), m.group(2)
+    return "", text.strip()
+
+
 def render_focus_line(line: str, today: date, *, force_done: bool = False) -> str:
     if isinstance(line, tuple) and line[0] == "h4":
         return f'<p class="meeting-name"><strong>{esc(line[1])}</strong></p>'
@@ -438,16 +474,21 @@ def render_focus_line(line: str, today: date, *, force_done: bool = False) -> st
                 pm.group(1), pm.group(2), today, rank=m.group(1), force_done=force_done
             )
         return f'<li class="item"><span class="rank">{esc(m.group(1))}.</span>{esc(rest)}</li>'
-    pm = PROJECT_EM.match(line)
+    emoji, rest = strip_leading_status_emoji(line if isinstance(line, str) else str(line))
+    pm = PROJECT_EM.match(rest)
     if pm:
-        return render_project_bullet(pm.group(1), pm.group(2), today, force_done=force_done)
-    summary, meta = split_meta(line)
+        html = render_project_bullet(pm.group(1), pm.group(2), today, force_done=force_done)
+        if emoji:
+            html = re.sub(r"(<li class=\"[^\"]*\">)", rf"\1{emoji} ", html, count=1)
+        return html
+    summary, meta = split_meta(rest)
     done = force_done or outcome_done(meta) or bool(meta.get("done"))
     cls = "item done" if done else "item"
     mark = "✓ " if done else ""
+    prefix = f"{emoji} " if emoji else ""
     meta_html = item_meta_line(meta, today)
     meta_div = f'<div class="meta">{meta_html}</div>' if meta_html else ""
-    return f'<li class="{cls}">{mark}{esc(summary)}{meta_div}</li>'
+    return f'<li class="{cls}">{mark}{prefix}{esc(summary)}{meta_div}</li>'
 
 
 def agendas_by_name(agenda_lines: list) -> dict[str, list]:
@@ -545,10 +586,15 @@ def build_focus_page(text: str, today: date) -> str:
                 continue
             is_num = any(re.match(r"^\d+\.\s+", str(x)) for x in lines if isinstance(x, str))
             tag = "ol" if is_num else "ul"
-            completed = sec.lower().startswith("completed")
+            worked = is_worked_on_section(sec)
             parts.append(f'<{tag} class="list">')
             parts.extend(
-                render_focus_line(line, today, force_done=completed) for line in lines
+                render_focus_line(
+                    line,
+                    today,
+                    force_done=worked and line_is_completed_work(line),
+                )
+                for line in lines
             )
             parts.append(f"</{tag}>")
         parts.append("</section>")
@@ -571,6 +617,33 @@ def top5_lines(day: dict | None) -> list:
         return []
     for key, lines in day["sections"].items():
         if key.lower().startswith("top 5"):
+            return lines
+    return []
+
+
+def open_prs_lines(day: dict | None) -> list:
+    if not day:
+        return []
+    for key, lines in day["sections"].items():
+        if key.lower().startswith("open pr"):
+            return lines
+    return []
+
+
+def merged_prs_lines(day: dict | None) -> list:
+    if not day:
+        return []
+    for key, lines in day["sections"].items():
+        if key.lower().startswith("merged pr"):
+            return lines
+    return []
+
+
+def assigned_jiras_lines(day: dict | None) -> list:
+    if not day:
+        return []
+    for key, lines in day["sections"].items():
+        if key.lower().startswith("assigned jira"):
             return lines
     return []
 
@@ -614,29 +687,55 @@ def focus_line_as_item(line: str) -> dict:
     return {"title": summary, "project": proj, "meta": meta}
 
 
-def render_completed_today(
+def is_worked_on_section(name: str) -> bool:
+    k = name.lower()
+    return k.startswith("worked on") or k.startswith("completed")
+
+
+def line_is_completed_work(line: str) -> bool:
+    if not isinstance(line, str):
+        return False
+    raw = line.strip()
+    if raw.startswith("~~") or " · done:" in raw or "| done:" in raw:
+        return True
+    pm = PROJECT_EM.match(raw)
+    tail = pm.group(2) if pm else raw
+    if " | " in tail:
+        _, meta = split_meta(tail)
+    else:
+        meta = {}
+        if re.search(r"\bdone:\s*\S+", tail, re.I):
+            return True
+    return outcome_done(meta) or bool(meta.get("done"))
+
+
+def worked_on_lines(day: dict | None) -> list[str]:
+    if not day:
+        return []
+    for key, lines in day["sections"].items():
+        if is_worked_on_section(key):
+            return [ln for ln in lines if isinstance(ln, str)]
+    return []
+
+
+def render_worked_on_today(
     today: date,
     sections: list[tuple[str, list[dict]]],
     focus_day: dict | None,
     top_lines: list | None = None,
 ) -> str:
-    top_keys = top5_identity_keys(top_lines or [])
+    """Home 'Worked on today': focus Worked on lines + any todos done today not already listed."""
+    _ = top_lines  # Top 5 items may also appear here when worked on
     html_items: list[str] = []
-    seen = set(top_keys)
+    seen: set[str] = set()
 
-    focus_lines: list[str] = []
-    if focus_day:
-        for key, lines in focus_day["sections"].items():
-            if key.lower().startswith("completed"):
-                focus_lines = [ln for ln in lines if isinstance(ln, str)]
-                break
-
+    focus_lines = worked_on_lines(focus_day)
     for ln in focus_lines:
         item = focus_line_as_item(ln)
-        if identity_match(top_keys, title=item["title"], project=item["project"], meta=item["meta"]):
-            continue
         add_identity_keys(seen, title=item["title"], project=item["project"], meta=item["meta"])
-        html_items.append(render_focus_line(ln, today))
+        html_items.append(
+            render_focus_line(ln, today, force_done=line_is_completed_work(ln))
+        )
 
     todo_done = todos_completed_on(sections, today)
     for it in todo_done:
@@ -653,9 +752,7 @@ def render_completed_today(
 
     if html_items:
         return '<ul class="list">' + "".join(html_items) + "</ul>"
-    if todo_done or focus_lines:
-        return '<p class="sub">All of today’s completions are already marked in Top 5.</p>'
-    return f'<p class="sub">Nothing marked done on {esc(today.strftime("%a %Y-%m-%d"))} yet.</p>'
+    return f'<p class="sub">Nothing logged as worked on for {esc(today.strftime("%a %Y-%m-%d"))} yet.</p>'
 
 
 # --- meetings / schedule / projects / memory ---------------------------------
@@ -836,6 +933,78 @@ def build_memory_page(text: str) -> str:
     return page("Memory", "memory.html", body, "Remember / recall store")
 
 
+def build_qc_page(text: str) -> str:
+    """Render data/qc.md check-ins (## / ### / bullets) for the site."""
+    body = after_marker(text).strip()
+    if not body:
+        return page(
+            "QC",
+            "qc.html",
+            '<p class="sub">No quarter checks yet. Run <code>mini-me:QC</code>.</p>',
+            "Quarter check-ins",
+        )
+    parts: list[str] = []
+    in_list = False
+
+    def close_list() -> None:
+        nonlocal in_list
+        if in_list:
+            parts.append("</ul>")
+            in_list = False
+
+    for line in body.splitlines():
+        if line.startswith("## "):
+            close_list()
+            parts.append(
+                f'<section class="day"><h2 style="border:none;font:600 1.35rem/1.2 '
+                f"'IBM Plex Serif',Georgia,serif;text-transform:none;letter-spacing:-0.02em;"
+                f'color:var(--ink)">{esc(line[3:].strip())}</h2>'
+            )
+            continue
+        if line.startswith("### "):
+            close_list()
+            parts.append(f"<h2>{esc(line[4:].strip())}</h2>")
+            continue
+        if line.startswith("**") and line.endswith("**") and " — " not in line:
+            close_list()
+            parts.append(f"<h3>{esc(line.strip('*'))}</h3>")
+            continue
+        if re.match(r"^\*\*[^*]+\*\*\s*$", line.strip()):
+            close_list()
+            parts.append(f"<h3>{esc(line.strip().strip('*'))}</h3>")
+            continue
+        if line.strip().startswith("- "):
+            if not in_list:
+                parts.append('<ul class="list">')
+                in_list = True
+            item = line.strip()[2:].strip()
+            # bold project prefix
+            pm = re.match(r"^\*\*(.+?)\*\*\s*[—\-]\s*(.*)$", item)
+            if pm:
+                parts.append(
+                    f'<li class="item"><strong>{esc(pm.group(1))}</strong> — '
+                    f"{linkify_urls(pm.group(2))}</li>"
+                )
+            else:
+                parts.append(f'<li class="item">{linkify_urls(item)}</li>')
+            continue
+        if not line.strip():
+            close_list()
+            continue
+        close_list()
+        # italic note lines
+        if line.strip().startswith("*") and line.strip().endswith("*"):
+            parts.append(f'<p class="sub">{esc(line.strip().strip("*"))}</p>')
+        else:
+            parts.append(f"<p>{linkify_urls(line.strip())}</p>")
+    close_list()
+    # close any open section tags loosely
+    html_body = "\n".join(parts)
+    if '<section class="day">' in html_body and not html_body.rstrip().endswith("</section>"):
+        html_body += "</section>"
+    return page("QC", "qc.html", html_body, "Quarter check-ins · newest first")
+
+
 def build_index(today: date, todos_text: str, focus_text: str, meetings_text: str) -> str:
     sections = parse_todos(todos_text)
     open_n = sum(1 for it in flat_todos(sections) if not it["done"])
@@ -869,6 +1038,77 @@ def build_index(today: date, todos_text: str, focus_text: str, meetings_text: st
             '<p class="sub">No focus snapshot for today yet. Run <code>how\'s my day</code>.</p>'
         )
 
+    open_prs = open_prs_lines(today_focus)
+    changed = sum(
+        1
+        for ln in open_prs
+        if isinstance(ln, str) and re.search(r"\bdelta:", ln, re.I)
+    )
+    pr_title = f"Open PRs ({len(open_prs)})"
+    if changed:
+        pr_title += f" · {changed} changed"
+    blocks.append(f"<h2>{esc(pr_title)}</h2>")
+    if open_prs:
+        blocks.append(
+            '<ul class="list">'
+            + "".join(render_focus_line(x, today) for x in open_prs)
+            + "</ul>"
+        )
+    elif today_focus:
+        blocks.append('<p class="sub">No open PRs section yet — re-run <code>how\'s my day</code>.</p>')
+
+    merged = merged_prs_lines(today_focus)
+    real_merges = [
+        ln
+        for ln in merged
+        if isinstance(ln, str)
+        and not ln.lower().startswith("no prs merged")
+        and "*(or)*" not in ln.lower()
+        and ln.strip()
+    ]
+    blocks.append(f"<h2>{esc(f'Merged PRs ({len(real_merges)}) · today')}</h2>")
+    if real_merges:
+        blocks.append(
+            '<ul class="list">'
+            + "".join(render_focus_line(x, today, force_done=True) for x in real_merges)
+            + "</ul>"
+        )
+    elif merged:
+        blocks.append('<p class="sub">No PRs merged today</p>')
+    elif today_focus:
+        blocks.append('<p class="sub">No merged PRs section yet — re-run <code>how\'s my day</code>.</p>')
+
+    assigned = assigned_jiras_lines(today_focus)
+    real_jiras = [
+        ln
+        for ln in assigned
+        if isinstance(ln, str)
+        and not ln.lower().startswith("no open jira")
+        and "*(or)*" not in ln.lower()
+        and ln.strip()
+    ]
+    new_jiras = sum(
+        1
+        for ln in real_jiras
+        if re.search(r"\bdelta:\s*assigned\b", ln, re.I)
+    )
+    jira_title = f"Assigned Jiras ({len(real_jiras)})"
+    if new_jiras:
+        jira_title += f" · {new_jiras} new"
+    blocks.append(f"<h2>{esc(jira_title)}</h2>")
+    if real_jiras:
+        blocks.append(
+            '<ul class="list">'
+            + "".join(render_focus_line(x, today) for x in real_jiras)
+            + "</ul>"
+        )
+    elif assigned:
+        blocks.append('<p class="sub">No open Jiras assigned in project keys</p>')
+    elif today_focus:
+        blocks.append(
+            '<p class="sub">No assigned Jiras section yet — re-run <code>how\'s my day</code>.</p>'
+        )
+
     tomorrow_iso = (today + timedelta(days=1)).isoformat()
     for day in days:
         if tomorrow_iso in day.get("heading", ""):
@@ -878,8 +1118,8 @@ def build_index(today: date, todos_text: str, focus_text: str, meetings_text: st
             )
             break
 
-    blocks.append(f'<h2>Completed today · {esc(today.strftime("%a %Y-%m-%d"))}</h2>')
-    blocks.append(render_completed_today(today, sections, today_focus, top))
+    blocks.append(f'<h2>Worked on today · {esc(today.strftime("%a %Y-%m-%d"))}</h2>')
+    blocks.append(render_worked_on_today(today, sections, today_focus, top))
 
     latest = (today_focus or {}).get("heading") or (days[0]["heading"] if days else "—")
     blocks.append(
@@ -930,6 +1170,7 @@ def main() -> None:
         "schedule.html": build_schedule_page(read("meeting-schedule.md")),
         "projects.html": build_projects_page(read("projects.md")),
         "memory.html": build_memory_page(read("memory.md")),
+        "qc.html": build_qc_page(read("qc.md")),
     }
     for name, content in pages.items():
         (OUT / name).write_text(content, encoding="utf-8")

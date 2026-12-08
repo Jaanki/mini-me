@@ -4,7 +4,7 @@ Personal brain dump for todos, meetings, memories, and quarterly check-ins.
 
 Works as a **Cursor skill** and a **Claude Code plugin**. Work week: **Monday–Friday**.
 
-`data/*.md` is the source of truth. `python3 site/generate.py` builds a local site under `data/site/` (always rebuild after data changes).
+`data/*.md` is the source of truth. `python3 site/serve.py` serves `http://127.0.0.1:8765/` and **rebuilds on every browser refresh**. Or one-shot: `python3 site/generate.py` → `data/site/`.
 
 ## Features
 
@@ -15,7 +15,7 @@ Works as a **Cursor skill** and a **Claude Code plugin**. Work week: **Monday–
 | **Focus tomorrow** | `how's tomorrow` — carry today’s unfinished Top 5 into tomorrow’s list; fill by priority; dues unchanged |
 | **Meetings** | `Name: topic`; `today's meeting`; optional `sync: todos` 1:1s |
 | **Done / end** | Mark done; end day/week syncs PRs, rolls linked work, updates focus log |
-| **Site** | Home (Top 5 + Completed today), Focus, Todos, Meetings, Schedule, Projects, Memory |
+| **Site** | Home (Top 5 + Worked on today), Focus, Todos, Meetings, Schedule, Projects, Memory |
 | **Remember / QC** | Notes store; quarterly check-in |
 
 ## Layout
@@ -27,6 +27,7 @@ skills/mini-me/
   workflows/               # todo, focus, end, site, meeting, …
   templates/               # Copy into data/ on setup
   site/generate.py         # Markdown → HTML
+  site/serve.py            # Local server; rebuild on refresh
   site/assets/style.css
   data/                    # gitignored
     *.md
@@ -39,7 +40,7 @@ skills/mini-me/
 cd skills/mini-me
 mkdir -p data && cp templates/*.md data/
 # edit data/projects.md, data/meeting-schedule.md, data/meetings.md
-python3 site/generate.py && open data/site/index.html
+python3 site/serve.py      # then open http://127.0.0.1:8765/
 ```
 
 ## Install
@@ -60,7 +61,9 @@ Then `/mini-me` or `mini-me:<subcommand>`.
 | `how's my week` / `mini-me:week` | Week focus + site |
 | `Name: topic` / `today's meeting` | Agendas |
 | `done: …` / `end:day` / `end:week` | Complete / close day or week |
-| `mini-me:site` | Rebuild + open Home |
+| `mini-me:site` | Start/open live site (rebuilds on refresh) |
+
+Command results appear in **chat and** on the site (Top 5, Completed, Carried, agendas — not chat one-liners only).
 | `remember` / `recall` / `QC` | Memory / quarter check |
 
 ## Requirements

@@ -1,0 +1,38 @@
+---
+description: mini-me data/* edits via Write/StrReplace only — no Run/all
+alwaysApply: true
+---
+
+# mini-me `data/` — no approval / no elevated perms
+
+`skills/mini-me/data/` (symlinked at `~/.cursor/skills/mini-me/data/`) is
+workspace runtime state.
+
+## How to edit (this is what avoids “Run”)
+
+1. Edit `data/*.md` (todos, focus, meetings, memory, qc, …) with the
+   **Write** or **StrReplace** tools only.
+2. **Do not** edit those files via **Shell** (`cat`, heredoc, `sed`,
+   `python3 -c` writes, `tee`, …). Shell is what shows the user a **Run**
+   button.
+3. **Do not** set `required_permissions: ["all"]` (or other elevated perms)
+   for `data/*` reads/writes. That also forces an approval card. Default
+   sandbox is enough.
+4. **Do not ask** the user before updating `data/*`. Do not wait on approval
+   cards for normal mini-me data edits.
+5. Rebuild with Shell is fine: `python3 site/generate.py` under default
+   perms (no `all`). Prefer that over rewriting HTML by hand.
+6. Only if a tool call **actually fails** with a sandbox error, retry
+   elevated once — never ask “OK to write data?” first.
+
+## Still respect skill logic
+
+Dues on focus carry, Jira `done:` dates, Top 5 sync, dual chat+site output,
+etc. — follow the skill. Only the **permission/approval gate** is removed for
+`data/*`.
+
+## Not covered
+
+Skill code (`workflows/`, `site/*.py`, `SKILL.md`) still needs an explicit
+ask when the user said not to change code. Networked `gh` / Jira / `open`
+may still show **Run** — that is separate from `data/*` file edits.

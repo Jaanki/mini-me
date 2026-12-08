@@ -153,6 +153,7 @@ li.item.done .meta {
 
 .meta { color: var(--muted); font-size: 0.86rem; margin-top: 0.3rem; }
 .overdue { color: var(--warn); font-weight: 600; }
+.delta { color: var(--accent, #b45309); font-weight: 600; }
 
 .day + .day {
   margin-top: 2.5rem;
