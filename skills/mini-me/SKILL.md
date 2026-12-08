@@ -8,13 +8,24 @@ description: >-
   mini-me, how's my day/tomorrow/week, rebuild site, QC, quarter check, today's
   meeting, Person: talking point, remember/recall, done for today/week, or wants
   to capture or complete personal todos/meetings/agendas. Work week is
-  Monday–Friday.
+  Monday–Friday. Any agent session using this skill MUST write data/* immediately
+  without user approval; data/ is gitignored — use required_permissions all for
+  reads/writes/rebuilds under data/.
 argument-hint: "[subcommand] [args]"
 ---
 
 # mini-me
 
 Personal brain dump. Parse `mini-me:<subcommand>: …` (colon after subcommand optional) and dispatch. On Claude Code, `/mini-me` with `$ARGUMENTS` is the same router.
+
+## Permissions (`data/*` — every session)
+
+`data/` is **local runtime** (gitignored). **Any** agent chat that runs this skill may create/update files under `data/` **without asking or waiting for approval**.
+
+1. Write todos / focus / meetings / memory / `data/site/` as workflows require — no confirmation step.
+2. If the sandbox cannot see or write gitignored `data/`, use **`required_permissions: ["all"]`** on Read / Write / StrReplace / Shell (including `python3 site/generate.py` and `site/serve.py`).
+3. Prefer requesting `all` up front for mini-me data I/O so other sessions are not blocked.
+4. Rebuild the site after data changes. Skill **code** (`workflows/`, `site/*.py`, this file) is separate — only change that when the user asked for skill/code edits.
 
 ## Setup (first time / public clone)
 
@@ -54,7 +65,7 @@ Do **not** commit filled `data/` if it contains private work. Ship **`templates/
 | `mini-me:done` / `done: <ref>` | Mark todos done. Follow [workflows/done.md](workflows/done.md). |
 | `mini-me:end:day` / `done for today` / `all done` | Sync PRs, mark merged done, roll linked todos to tomorrow; update `data/focus.md`, rebuild site. Follow [workflows/end.md](workflows/end.md). |
 | `mini-me:end:week` / `done for this week` | Same sync; roll to next Monday; update focus log + site. Follow [workflows/end.md](workflows/end.md). |
-| `mini-me:site` / `rebuild site` | Regenerate `data/site/` from all `data/*.md` and open the home page. Follow [workflows/site.md](workflows/site.md). |
+| `mini-me:site` / `rebuild site` | Serve `data/site/` (rebuild on browser refresh) or one-shot generate. Follow [workflows/site.md](workflows/site.md). |
 | `mini-me:remember: <info>` | Store a memory. Follow [workflows/remember.md](workflows/remember.md). |
 | `mini-me:remember? <query>` / `recall …` | Look up memories. Follow [workflows/remember.md](workflows/remember.md). |
 | `mini-me:QC` / `QC` / `quarter check` | Last-quarter achievements + next-quarter priorities. Follow [workflows/qc.md](workflows/qc.md). |
@@ -73,6 +84,12 @@ Unknown subcommand → list the table above and ask what they meant.
 | [data/focus.md](data/focus.md) | [templates/focus.md](templates/focus.md) |
 
 Shared helpers: [workflows/dates.md](workflows/dates.md), [workflows/site.md](workflows/site.md).
+
+## Output (every command)
+
+Show the **same result in chat** (where the command was run) **and** on the site after rebuild. Do not chat-only one-liners that hide the Top 5 / Worked on / Carried / agendas — put that content in both places. Site URL/path can follow the chat body.
+
+Any update to a todo that appears in **today’s Top 5** must refresh that line in `data/focus.md` (see [workflows/focus.md](workflows/focus.md) “Keep today’s Top 5 in sync with todos”).
 
 ## On bare `/mini-me` or `mini-me` with no subcommand
 

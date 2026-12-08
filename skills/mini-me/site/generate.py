@@ -545,10 +545,15 @@ def build_focus_page(text: str, today: date) -> str:
                 continue
             is_num = any(re.match(r"^\d+\.\s+", str(x)) for x in lines if isinstance(x, str))
             tag = "ol" if is_num else "ul"
-            completed = sec.lower().startswith("completed")
+            worked = is_worked_on_section(sec)
             parts.append(f'<{tag} class="list">')
             parts.extend(
-                render_focus_line(line, today, force_done=completed) for line in lines
+                render_focus_line(
+                    line,
+                    today,
+                    force_done=worked and line_is_completed_work(line),
+                )
+                for line in lines
             )
             parts.append(f"</{tag}>")
         parts.append("</section>")
@@ -614,29 +619,55 @@ def focus_line_as_item(line: str) -> dict:
     return {"title": summary, "project": proj, "meta": meta}
 
 
-def render_completed_today(
+def is_worked_on_section(name: str) -> bool:
+    k = name.lower()
+    return k.startswith("worked on") or k.startswith("completed")
+
+
+def line_is_completed_work(line: str) -> bool:
+    if not isinstance(line, str):
+        return False
+    raw = line.strip()
+    if raw.startswith("~~") or " · done:" in raw or "| done:" in raw:
+        return True
+    pm = PROJECT_EM.match(raw)
+    tail = pm.group(2) if pm else raw
+    if " | " in tail:
+        _, meta = split_meta(tail)
+    else:
+        meta = {}
+        if re.search(r"\bdone:\s*\S+", tail, re.I):
+            return True
+    return outcome_done(meta) or bool(meta.get("done"))
+
+
+def worked_on_lines(day: dict | None) -> list[str]:
+    if not day:
+        return []
+    for key, lines in day["sections"].items():
+        if is_worked_on_section(key):
+            return [ln for ln in lines if isinstance(ln, str)]
+    return []
+
+
+def render_worked_on_today(
     today: date,
     sections: list[tuple[str, list[dict]]],
     focus_day: dict | None,
     top_lines: list | None = None,
 ) -> str:
-    top_keys = top5_identity_keys(top_lines or [])
+    """Home 'Worked on today': focus Worked on lines + any todos done today not already listed."""
+    _ = top_lines  # Top 5 items may also appear here when worked on
     html_items: list[str] = []
-    seen = set(top_keys)
+    seen: set[str] = set()
 
-    focus_lines: list[str] = []
-    if focus_day:
-        for key, lines in focus_day["sections"].items():
-            if key.lower().startswith("completed"):
-                focus_lines = [ln for ln in lines if isinstance(ln, str)]
-                break
-
+    focus_lines = worked_on_lines(focus_day)
     for ln in focus_lines:
         item = focus_line_as_item(ln)
-        if identity_match(top_keys, title=item["title"], project=item["project"], meta=item["meta"]):
-            continue
         add_identity_keys(seen, title=item["title"], project=item["project"], meta=item["meta"])
-        html_items.append(render_focus_line(ln, today))
+        html_items.append(
+            render_focus_line(ln, today, force_done=line_is_completed_work(ln))
+        )
 
     todo_done = todos_completed_on(sections, today)
     for it in todo_done:
@@ -653,9 +684,7 @@ def render_completed_today(
 
     if html_items:
         return '<ul class="list">' + "".join(html_items) + "</ul>"
-    if todo_done or focus_lines:
-        return '<p class="sub">All of today’s completions are already marked in Top 5.</p>'
-    return f'<p class="sub">Nothing marked done on {esc(today.strftime("%a %Y-%m-%d"))} yet.</p>'
+    return f'<p class="sub">Nothing logged as worked on for {esc(today.strftime("%a %Y-%m-%d"))} yet.</p>'
 
 
 # --- meetings / schedule / projects / memory ---------------------------------
@@ -878,8 +907,8 @@ def build_index(today: date, todos_text: str, focus_text: str, meetings_text: st
             )
             break
 
-    blocks.append(f'<h2>Completed today · {esc(today.strftime("%a %Y-%m-%d"))}</h2>')
-    blocks.append(render_completed_today(today, sections, today_focus, top))
+    blocks.append(f'<h2>Worked on today · {esc(today.strftime("%a %Y-%m-%d"))}</h2>')
+    blocks.append(render_worked_on_today(today, sections, today_focus, top))
 
     latest = (today_focus or {}).get("heading") or (days[0]["heading"] if days else "—")
     blocks.append(

@@ -94,7 +94,7 @@ gh search prs --author=@me --state=open --limit 50 --json url,title,repository
 
 **Skip forks:** personal forks and any PR whose repository is a fork. Head-on-fork into upstream (URL on upstream org) is in scope.
 
-For each in-scope PR: set 🟡/🔴, `title:`, `link:`, optional `jira:` / `issue:`; add or update open bullets (merge with linked-issue todos per **PR ↔ issue** above). No “Merge” action text.
+For each in-scope PR: set 🟡/🔴, `title:`, `link:`, optional `jira:` / `issue:`; add or update open bullets (merge with linked-issue todos per **PR ↔ issue** above). No “Merge” action text. After updates, sync any matching lines in **today’s Top 5** ([focus.md](focus.md)).
 
 ```markdown
 - [ ] 🟡 status: in-progress | title: <PR title> | link: <url> | issue: <issue-url> | jira: <KEY>
@@ -107,7 +107,8 @@ For each in-scope PR: set 🟡/🔴, `title:`, `link:`, optional `jira:` / `issu
 3. Enrich via Jira MCP and/or `gh`; set colours and `jira:`.
 4. Categorise using `data/projects.md` (name, aliases, repos, jiras). Else **Misc**.
 5. Append to `data/todos.md` after the entries marker. `status:` + emoji first when present.
-6. Confirm briefly with weekday+date for human-facing dates.
+6. If this todo (or an updated existing one) is already in **today’s Top 5**, refresh that focus line per [focus.md](focus.md) “Keep today’s Top 5 in sync with todos”, then rebuild the site.
+7. Confirm in chat (+ site if focus changed) with weekday+date for human-facing dates.
 
 ## Format in data/todos.md
 

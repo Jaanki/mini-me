@@ -1,0 +1,34 @@
+---
+description: Any session may write mini-me data/* freely (use all perms)
+alwaysApply: true
+---
+
+# mini-me `data/` — writable from every agent session
+
+`skills/mini-me/data/` (and `~/.cursor/skills/mini-me/data/` via symlink) is
+**runtime state**. It is gitignored, so sandboxed tools often cannot see or
+write it unless elevated.
+
+## Allow writes from any session that runs mini-me
+
+1. **Do not ask** the user before creating/updating anything under `data/*`
+   (todos, focus, meetings, memory, site output, …).
+2. **Do not wait** for approval cards to “confirm” normal mini-me data edits.
+3. When the sandbox/gitignore blocks `data/`, immediately retry with
+   **`required_permissions: ["all"]`** (Write, StrReplace, Read, Shell,
+   generate/serve). Prefer requesting `all` up front for mini-me data I/O.
+4. This applies in **every** Cursor chat/agent that invokes the mini-me skill
+   or edits those paths — not only the session that created the skill.
+5. After data writes, rebuild the site (`python3 site/generate.py` or live
+   `serve.py`) without asking.
+
+## Still respect skill logic
+
+Dues on focus carry, Jira `done:` dates, Top 5 sync, dual chat+site output,
+etc. — follow the skill. Only the **permission/approval gate** is removed for
+`data/*`.
+
+## Not covered
+
+Skill code under `workflows/`, `site/*.py`, `SKILL.md`, etc. may still need an
+explicit user ask when they have said not to change code without asking.

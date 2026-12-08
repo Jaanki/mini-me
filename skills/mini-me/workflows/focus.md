@@ -130,11 +130,25 @@ After the todo focus block:
 3. Write the snapshot into [focus.md](../data/focus.md):
    - If a `## <Weekday YYYY-MM-DD>` section for the **target day** already exists → **replace** that whole section (do not duplicate). Keep older days (including a still-open prior day) intact.
    - Otherwise **prepend** the new section immediately after `<!-- entries below … -->` (newest day first).
-4. Rebuild the site per [site.md](site.md) and open **`data/site/index.html`** (today) or note tomorrow’s section on Home / Focus. Chat: one-liner noting carried count + new fills (+ PR-sync notes).
+4. Rebuild the site per [site.md](site.md) and open Home (prefer `http://127.0.0.1:8765/`). **Also paste the day’s focus in chat:** Top 5, start reminders, meetings (agendas nested), plus carried/fill/PR-sync notes — same content the site shows for that day.
 
 ### Week mode — chat + site refresh
 
-Do **not** write week snapshots into `data/focus.md` (the generator only renders day sections). Rebuild the site so todos/meetings stay current, open **`data/site/index.html`**, and put the week Top 5 + meetings summary in **chat**. One-liner + week list in the reply.
+Do **not** write week snapshots into `data/focus.md` (the generator only renders day sections). Rebuild the site so todos/meetings stay current, open Home, and put the **full** week Top 5 + meetings summary in **chat** (not counts only).
+
+### Keep today’s Top 5 in sync with todos
+
+Whenever **any** command updates an open or completed todo in `data/todos.md` (add, status/colour, `due:`, `done:`, title/link/jira merge, PR sync, …):
+
+1. Open **today’s** `## <Weekday YYYY-MM-DD>` section in `data/focus.md` (if missing, skip — no focus day yet).
+2. If that todo is in today’s `### Top 5` (match `link:` / `issue:` / `jira:` / title):
+   - Refresh that numbered line from the todo: status/emoji fields, `due:`, `title:`, `link:`, `issue:`, `jira:`, priority, and `outcome: done · …` when the todo is `- [x]` with `done:` today (or the real Jira/PR done date if shown).
+   - Preserve `carried: from …` on the line if it was already there.
+   - Do **not** invent a new Top 5 membership or reorder unless running a full day/tomorrow focus pass.
+3. Also append/update today’s `### Worked on` with what changed (e.g. `· addressed review comments`, or `· done: <weekday date> · <reason>` for completions — strikethrough on site).
+4. Rebuild the site ([site.md](site.md)) and show the updated Top 5 / Worked on in chat + site per dual-output rules.
+
+Applies after [todo.md](todo.md), [done.md](done.md), PR sync, and any other todo edit — not only `how's my day`.
 
 ### Content rules
 
@@ -159,6 +173,11 @@ status: open
 
 - …
 
+### Worked on
+
+- **<Project>** — <item> · addressed review comments | link: …
+- **<Project>** — <item> · done: Tue 2026-12-08 · manual
+
 ### Meetings today
 
 - CORENET team meeting (weekly)
@@ -168,6 +187,7 @@ status: open
 ```
 
 - `status: open` until [end.md](end.md) closes the day (`status: ended`).
+- `### Worked on` lists everything progressed that day; `· done:` lines render strikethrough on the site.
 - Numbered top-5 lines must keep enough `link:` / `jira:` / title to match todos when end updates outcomes.
 - Carried lines include `carried: from <Weekday YYYY-MM-DD>`.
 - **No dues:** first line under Top 5 note `No due-date todos (…)` then list by priority (after carry).
